@@ -31,3 +31,7 @@ jobs:
         with:
           node-version: '22'
       - run: CARAVAN_PYTHON="$(command -v python)" bash backend/scripts/local.sh test-frontend
+      - run: python -m pip install ruff==0.17.6
+      - run: ruff check backend
+      - run: ruff format --check backend
+      - run: npx --yes prettier@3.6.2 --check backend/examples/frontend-flow.mjs
