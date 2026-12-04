@@ -179,9 +179,11 @@ def handle(op, request, body, listing_id):
         if op == "createStoryDraft":
             if public["status"] != "DRAFT":
                 fail("INVALID_STATE")
-            if "draft" in row:
-                return row["draft"]
             inputs = row["inputs"]
+            include_story = bool(body.get("includeSellerStory") and inputs["sellerStory"])
+            draft = row.get("draft")
+            if draft and draft.get("includesSellerStory", False) == include_story:
+                return draft
         elif op == "publishListing":
             draft = row.get("draft")
             if public["status"] != "DRAFT" or not draft or body["draftId"] != draft["draftId"] or not body["consent"]["publishIntro"] or not body["intro"].strip():
@@ -189,7 +191,7 @@ def handle(op, request, body, listing_id):
             data = row["inputs"]
             consent = body["consent"]
             intro = body["intro"].strip()
-            public.update(status="ACTIVE", story=dict(intro=intro,version=1,sourceType="OUTFIT_AND_STORY" if data["sellerStory"] else "OUTFIT_ONLY",sellerStory=data["sellerStory"] if consent["publishSellerStory"] else None,generationMode=draft["generationMode"] if intro == draft["intro"] else "MANUAL"))
+            public.update(status="ACTIVE", story=dict(intro=intro,version=1,sourceType="OUTFIT_AND_STORY" if draft.get("includesSellerStory") or (consent["publishSellerStory"] and data["sellerStory"]) else "OUTFIT_ONLY",sellerStory=data["sellerStory"] if consent["publishSellerStory"] else None,generationMode=draft["generationMode"] if intro == draft["intro"] else "MANUAL"))
             public["seller"].update(tags=data["sellerTags"],avatarUrl=f'/assets/{data["outfitAssetId"]}.jpg' if consent["publishAvatar"] and data["outfitAssetId"] else None)
         elif op == "withdrawListing":
             if public["status"] not in {"ACTIVE","DRAFT"}:
@@ -207,13 +209,14 @@ def handle(op, request, body, listing_id):
         if op != "createStoryDraft":
             public["revision"] += 1
             return public
-    generated = ai("story", dict(item=public["item"], sellerTags=inputs["sellerTags"],sellerStory=inputs["sellerStory"]))
+    generated = ai("story", dict(item=public["item"], sellerTags=inputs["sellerTags"],sellerStory=inputs["sellerStory"] if include_story else None))
     with database(True) as state:
         row = listing_row(state, listing_id)
         if row["public"]["revision"] != body["expectedRevision"] or row["public"]["status"] != "DRAFT":
             fail("STALE_REVISION")
-        if "draft" not in row:
-            row["draft"] = dict(draftId=uuid4().hex, listingRevision=body["expectedRevision"], **generated)
+        draft = row.get("draft")
+        if not draft or draft.get("includesSellerStory", False) != include_story:
+            row["draft"] = dict(draftId=uuid4().hex, listingRevision=body["expectedRevision"], includesSellerStory=include_story, **generated)
         return row["draft"]
 
 

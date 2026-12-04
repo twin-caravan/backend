@@ -20,13 +20,20 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     assert client.get("http://127.0.0.1:8080"+seller_outfits[0]["imageUrl"]).status_code == 200
     call("POST","/outfits/analyze",buyer,{"assetId":seller_outfits[0]["assetId"]},expected=403)
     tags = call("POST","/outfits/analyze",seller,{"assetId":"moon"})["tags"]
-    listing = call("POST","/listings",seller,dict(itemId="hat",outfitAssetId="moon",sellerTags=tags,sellerStory=None,purchasePrice=300,exchangeCondition=dict(itemId="brooch",quantity=1)),expected=201)
+    listing = call("POST","/listings",seller,dict(itemId="hat",outfitAssetId="moon",sellerTags=tags,sellerStory="친구와 맞춰 입었어요.",purchasePrice=300,exchangeCondition=dict(itemId="brooch",quantity=1)),expected=201)
     path = "/listings/"+listing["id"]
     call("GET",path,buyer,expected=403)
     draft = call("POST",path+"/story-drafts",seller,dict(expectedRevision=1))
     assert draft == call("POST",path+"/story-drafts",seller,dict(expectedRevision=1))
+    assert draft["includesSellerStory"] is False
+    assert "친구" not in draft["intro"]
+    with_story = call("POST",path+"/story-drafts",seller,dict(expectedRevision=1,includeSellerStory=True))
+    assert with_story["includesSellerStory"] is True
+    draft = call("POST",path+"/story-drafts",seller,dict(expectedRevision=1,includeSellerStory=False))
+    assert draft["includesSellerStory"] is False
     active = call("POST",path+"/publish",seller,dict(expectedRevision=1,draftId=draft["draftId"],intro=draft["intro"],consent=dict(publishIntro=True,publishAvatar=True,publishSellerStory=False)))
     assert active["seller"]["avatarUrl"] and active["story"]["sellerStory"] is None
+    assert active["story"]["sourceType"] == "OUTFIT_ONLY"
     key = str(uuid4())
     trade = dict(listingId=listing["id"],mode="EXCHANGE")
     first = call("POST","/trades",buyer,trade,key,201)
