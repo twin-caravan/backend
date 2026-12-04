@@ -94,6 +94,15 @@ def listing_row(state, listing_id):
     return row
 
 
+def draft_variants(row):
+    drafts = dict(row.get("drafts", {}))
+    legacy = row.get("draft")
+    if legacy:
+        variant = "story" if legacy.get("includesSellerStory") else "outfit"
+        drafts.setdefault(variant, legacy)
+    return drafts
+
+
 def own(row, user):
     if row["owner"] != user:
         fail("FORBIDDEN", 403)
@@ -181,12 +190,13 @@ def handle(op, request, body, listing_id):
                 fail("INVALID_STATE")
             inputs = row["inputs"]
             include_story = bool(body.get("includeSellerStory") and inputs["sellerStory"])
-            draft = row.get("draft")
-            if draft and draft.get("includesSellerStory", False) == include_story:
+            variant = "story" if include_story else "outfit"
+            draft = draft_variants(row).get(variant)
+            if draft:
                 return draft
         elif op == "publishListing":
-            draft = row.get("draft")
-            if public["status"] != "DRAFT" or not draft or body["draftId"] != draft["draftId"] or not body["consent"]["publishIntro"] or not body["intro"].strip():
+            draft = next((d for d in draft_variants(row).values() if d["draftId"] == body["draftId"]), None)
+            if public["status"] != "DRAFT" or not draft or not body["consent"]["publishIntro"] or not body["intro"].strip():
                 fail("INVALID_STATE")
             data = row["inputs"]
             consent = body["consent"]
@@ -206,6 +216,7 @@ def handle(op, request, body, listing_id):
             public["seller"].update(nickname="여행자", avatarUrl=None,tags=[])
             row.pop("inputs",None)
             row.pop("draft",None)
+            row.pop("drafts",None)
         if op != "createStoryDraft":
             public["revision"] += 1
             return public
@@ -214,10 +225,11 @@ def handle(op, request, body, listing_id):
         row = listing_row(state, listing_id)
         if row["public"]["revision"] != body["expectedRevision"] or row["public"]["status"] != "DRAFT":
             fail("STALE_REVISION")
-        draft = row.get("draft")
-        if not draft or draft.get("includesSellerStory", False) != include_story:
-            row["draft"] = dict(draftId=uuid4().hex, listingRevision=body["expectedRevision"], includesSellerStory=include_story, **generated)
-        return row["draft"]
+        drafts = draft_variants(row)
+        if variant not in drafts:
+            drafts[variant] = dict(draftId=uuid4().hex, listingRevision=body["expectedRevision"], includesSellerStory=include_story, **generated)
+        row["drafts"] = drafts
+        return drafts[variant]
 
 
 def trade(state,user,request,body):

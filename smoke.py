@@ -29,8 +29,8 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     assert "친구" not in draft["intro"]
     with_story = call("POST",path+"/story-drafts",seller,dict(expectedRevision=1,includeSellerStory=True))
     assert with_story["includesSellerStory"] is True
-    draft = call("POST",path+"/story-drafts",seller,dict(expectedRevision=1,includeSellerStory=False))
-    assert draft["includesSellerStory"] is False
+    assert draft == call("POST",path+"/story-drafts",seller,dict(expectedRevision=1,includeSellerStory=False))
+    assert draft["draftId"] != with_story["draftId"]
     active = call("POST",path+"/publish",seller,dict(expectedRevision=1,draftId=draft["draftId"],intro=draft["intro"],consent=dict(publishIntro=True,publishAvatar=True,publishSellerStory=False)))
     assert active["seller"]["avatarUrl"] and active["story"]["sellerStory"] is None
     assert active["story"]["sourceType"] == "OUTFIT_ONLY"
