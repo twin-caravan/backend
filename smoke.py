@@ -13,6 +13,12 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
 
     seller = call("POST","/demo/session",body={"userId":"u_seller"})["accessToken"]
     buyer = call("POST","/demo/session",body={"userId":"u_buyer"})["accessToken"]
+    call("GET","/me/outfits",expected=401)
+    seller_outfits = call("GET","/me/outfits",seller)
+    buyer_outfits = call("GET","/me/outfits",buyer)
+    assert seller_outfits[0]["assetId"] != buyer_outfits[0]["assetId"]
+    assert client.get("http://127.0.0.1:8080"+seller_outfits[0]["imageUrl"]).status_code == 200
+    call("POST","/outfits/analyze",buyer,{"assetId":seller_outfits[0]["assetId"]},expected=403)
     tags = call("POST","/outfits/analyze",seller,{"assetId":"moon"})["tags"]
     listing = call("POST","/listings",seller,dict(itemId="hat",outfitAssetId="moon",sellerTags=tags,sellerStory=None,purchasePrice=300,exchangeCondition=dict(itemId="brooch",quantity=1)),expected=201)
     path = "/listings/"+listing["id"]

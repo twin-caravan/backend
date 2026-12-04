@@ -21,3 +21,5 @@ bash scripts/local.sh
 ```
 
 test 모드는 임시 DB와 템플릿 AI를 사용합니다. 일반 실행에서 실제 모델을 사용하려면 실행 전 OPENAI_API_KEY를 로컬 환경에 설정합니다.
+
+등록 화면은 GET /api/v1/me/outfits에서 assetId와 이미지 경로를 받습니다. 이미지 경로는 백엔드 주소를 기준으로 해석합니다.

@@ -131,6 +131,8 @@ def handle(op, request, body, listing_id):
         user = session[0]
         if op == "getMe":
             return state["users"][user]
+        if op == "getOutfits":
+            return [dict(assetId=asset, imageUrl=f"/assets/{asset}.jpg") for asset, owner in OUTFITS.items() if owner == user]
         if op == "getItems":
             return list(ITEMS.values())
         if op == "getInventory":
