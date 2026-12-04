@@ -10,3 +10,14 @@ API 문서는 http://127.0.0.1:8080/docs 에서 볼 수 있습니다. 프론트�
 기본 AI 주소는 http://127.0.0.1:8001 입니다. AI_BASE_URL과 AI_INTERNAL_KEY를 환경변수로 지정할 수 있습니다. 로컬 데모 전용 SQLite 파일은 첫 요청에 자동 생성됩니다. 처음부터 촬영하려면 CARAVAN_DB를 새로운 파일 경로로 설정하고 서버를 다시 시작하세요. 테스트는 별도 새 파일을 사용하는 서버에서 python smoke.py로 실행합니다.
 
 데모 자산은 가상이며 실제 결제는 없습니다. 운영 환경에서는 데모 인증을 교체해야 합니다.
+
+두 저장소를 같은 상위 폴더에 클론했다면 백엔드 디렉터리에서 아래처럼 실행합니다.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+bash scripts/local.sh test
+bash scripts/local.sh
+```
+
+test 모드는 임시 DB와 템플릿 AI를 사용합니다. 일반 실행에서 실제 모델을 사용하려면 실행 전 OPENAI_API_KEY를 로컬 환경에 설정합니다.

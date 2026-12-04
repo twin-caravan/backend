@@ -32,3 +32,21 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     assert withdrawn["story"] is None and withdrawn["seller"]["avatarUrl"] is None
     assert len(call("GET","/me/trades",buyer)["items"]) == 2
     print("PASS: analysis, draft privacy, approval, exchange, replay, purchase, balances, withdrawal")
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    second = call("POST","/listings",buyer,dict(itemId="hat",outfitAssetId=None,sellerTags=[],sellerStory=None,purchasePrice=100,exchangeCondition=None),expected=201)
+    second_path = "/listings/" + second["id"]
+    draft = call("POST",second_path+"/story-drafts",buyer,dict(expectedRevision=1))
+    call("POST",second_path+"/publish",buyer,dict(expectedRevision=1,draftId=draft["draftId"],intro=draft["intro"],consent=dict(publishIntro=True,publishAvatar=False,publishSellerStory=False)))
+
+    def buy_once(_):
+        return client.post("/trades", headers={"Authorization":"Bearer "+seller,"Idempotency-Key":str(uuid4())}, json={"listingId":second["id"],"mode":"PURCHASE"})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(buy_once, range(2)))
+    assert sorted(r.status_code for r in results) == [201,409]
+    assert next(r for r in results if r.status_code == 409).json()["error"]["code"] == "LISTING_UNAVAILABLE"
+    assert call("GET","/me",buyer)["balance"] == 800
+    assert call("GET","/me",seller)["balance"] == 200
+    print("PASS: simultaneous purchase transfers assets once")
