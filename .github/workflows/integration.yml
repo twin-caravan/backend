@@ -1,0 +1,29 @@
+name: Local integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: backend
+      - uses: actions/checkout@v4
+        with:
+          repository: twin-caravan/ai
+          ref: 46ebe74bc580636f5c9565636fa15503f6826d10
+          path: ai
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            ai/requirements.txt
+      - run: python -m pip install -r backend/requirements.txt -r ai/requirements.txt
+      - run: CARAVAN_PYTHON="$(command -v python)" bash backend/scripts/local.sh test
