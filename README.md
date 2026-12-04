@@ -23,3 +23,5 @@ bash scripts/local.sh
 test 모드는 임시 DB와 템플릿 AI를 사용합니다. 일반 실행에서 실제 모델을 사용하려면 실행 전 OPENAI_API_KEY를 로컬 환경에 설정합니다.
 
 등록 화면은 GET /api/v1/me/outfits에서 assetId와 이미지 경로를 받습니다. 이미지 경로는 백엔드 주소를 기준으로 해석합니다.
+
+소개 초안 생성 시 includeSellerStory의 기본값은 false입니다. true를 선택하면 사연이 모델에 전달되고 초안에 반영될 수 있습니다. 승인 화면은 전체 소개를 보여주고, 사연 원문을 별도 공개하는 선택과 구분합니다.

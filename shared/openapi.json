@@ -2761,6 +2761,11 @@
           "expectedRevision": {
             "type": "integer",
             "minimum": 1
+          },
+          "includeSellerStory": {
+            "type": "boolean",
+            "default": false,
+            "description": "입력한 사연을 소개 생성에 포함할지 선택합니다. 기본값은 false입니다."
           }
         },
         "required": [
@@ -2800,6 +2805,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "includesSellerStory": {
+            "type": "boolean",
+            "description": "생성에 판매자 사연이 제공되었는지 표시합니다."
           }
         },
         "required": [
@@ -2808,7 +2817,8 @@
           "intro",
           "usedTags",
           "generationMode",
-          "warnings"
+          "warnings",
+          "includesSellerStory"
         ]
       },
       "PublishRequest": {
