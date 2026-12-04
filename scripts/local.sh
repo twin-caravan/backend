@@ -2,8 +2,8 @@
 set -euo pipefail
 mode=${1:-run}
 case "$mode" in
-    run|test|preflight) ;;
-    *) printf 'Usage: %s [run|test|preflight]\n' "$0" >&2; exit 2 ;;
+    run|test|test-frontend|preflight) ;;
+    *) printf 'Usage: %s [run|test|test-frontend|preflight]\n' "$0" >&2; exit 2 ;;
 esac
 if [[ $mode == preflight && -z ${OPENAI_API_KEY:-} ]]; then
     printf 'OPENAI_API_KEY is required for live preflight.\n' >&2
@@ -13,10 +13,10 @@ backend=$(cd "$(dirname "$0")/.." && pwd)
 ai=$(cd "$backend/../ai" && pwd)
 python=${CARAVAN_PYTHON:-"$backend/.venv/bin/python"}
 export AI_INTERNAL_KEY=${AI_INTERNAL_KEY:-$(openssl rand -hex 24)}
-if [[ $mode == test || $mode == preflight ]]; then
+if [[ $mode != run ]]; then
     db_dir=$(mktemp -d)
     export CARAVAN_DB="$db_dir/test.sqlite3"
-    if [[ $mode == test ]]; then unset OPENAI_API_KEY; fi
+    if [[ $mode != preflight ]]; then unset OPENAI_API_KEY; fi
 fi
 (cd "$ai" && exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001) &
 ai_pid=$!
@@ -37,6 +37,7 @@ for i in {1..30}; do
     if curl -fs http://127.0.0.1:8001/health >/dev/null && curl -fs http://127.0.0.1:8080/health >/dev/null; then
         case "$mode" in
             test) "$python" "$backend/smoke.py" ;;
+            test-frontend) BACKEND_ORIGIN=http://127.0.0.1:8080 node "$backend/examples/frontend-flow.mjs" ;;
             preflight) AI_BASE_URL=http://127.0.0.1:8001 "$python" "$ai/preflight.py" ;;
             run) wait "$backend_pid" ;;
         esac
