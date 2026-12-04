@@ -177,6 +177,8 @@ def handle(op, request, body, listing_id):
         if op == "createStoryDraft":
             if public["status"] != "DRAFT":
                 fail("INVALID_STATE")
+            if "draft" in row:
+                return row["draft"]
             inputs = row["inputs"]
         elif op == "publishListing":
             draft = row.get("draft")
@@ -208,7 +210,8 @@ def handle(op, request, body, listing_id):
         row = listing_row(state, listing_id)
         if row["public"]["revision"] != body["expectedRevision"] or row["public"]["status"] != "DRAFT":
             fail("STALE_REVISION")
-        row["draft"] = dict(draftId=uuid4().hex, listingRevision=body["expectedRevision"], **generated)
+        if "draft" not in row:
+            row["draft"] = dict(draftId=uuid4().hex, listingRevision=body["expectedRevision"], **generated)
         return row["draft"]
 
 

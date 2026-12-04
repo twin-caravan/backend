@@ -18,6 +18,7 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     path = "/listings/"+listing["id"]
     call("GET",path,buyer,expected=403)
     draft = call("POST",path+"/story-drafts",seller,dict(expectedRevision=1))
+    assert draft == call("POST",path+"/story-drafts",seller,dict(expectedRevision=1))
     active = call("POST",path+"/publish",seller,dict(expectedRevision=1,draftId=draft["draftId"],intro=draft["intro"],consent=dict(publishIntro=True,publishAvatar=True,publishSellerStory=False)))
     assert active["seller"]["avatarUrl"] and active["story"]["sellerStory"] is None
     key = str(uuid4())
