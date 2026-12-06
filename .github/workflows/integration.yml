@@ -26,6 +26,8 @@ jobs:
             backend/requirements.txt
             ai/requirements.txt
       - run: python -m pip install -r backend/requirements.txt -r ai/requirements.txt
+      - run: python -m unittest -v
+        working-directory: backend
       - run: CARAVAN_PYTHON="$(command -v python)" bash backend/scripts/local.sh test
       - uses: actions/setup-node@v4
         with:
