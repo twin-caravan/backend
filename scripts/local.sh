@@ -12,12 +12,26 @@ fi
 backend=$(cd "$(dirname "$0")/.." && pwd)
 ai=$(cd "$backend/../ai" && pwd)
 python=${CARAVAN_PYTHON:-"$backend/.venv/bin/python"}
+# Check both ports before starting either service or opening a database.
+"$python" - <<'PYTHON'
+import socket
+import sys
+
+for port in (8001, 8080):
+    with socket.socket() as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            listener.bind(("127.0.0.1", port))
+        except OSError as error:
+            sys.exit(f"Cannot bind local port {port}: {error}")
+PYTHON
 export AI_INTERNAL_KEY=${AI_INTERNAL_KEY:-$(openssl rand -hex 24)}
 db_dir=
 if [[ $mode != run ]]; then
     db_dir=$(mktemp -d)
     export CARAVAN_DB="$db_dir/test.sqlite3"
     if [[ $mode != preflight ]]; then unset OPENAI_API_KEY; fi
+    export AI_BASE_URL=http://127.0.0.1:8001
 fi
 (cd "$ai" && exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001) &
 ai_pid=$!
@@ -34,8 +48,11 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 for i in {1..30}; do
-    kill -0 "$ai_pid" "$backend_pid"
-    if curl -fs http://127.0.0.1:8001/health >/dev/null && curl -fs http://127.0.0.1:8080/health >/dev/null; then
+    if ! kill -0 "$ai_pid" "$backend_pid" 2>/dev/null; then
+        printf 'A local server exited during startup.\n' >&2
+        exit 1
+    fi
+    if curl -fs --max-time 1 http://127.0.0.1:8001/health >/dev/null && curl -fs --max-time 1 http://127.0.0.1:8080/health >/dev/null; then
         case "$mode" in
             test) "$python" "$backend/smoke.py" ;;
             test-frontend) BACKEND_ORIGIN=http://127.0.0.1:8080 node "$backend/examples/frontend-flow.mjs" ;;
@@ -50,4 +67,5 @@ for i in {1..30}; do
     fi
     sleep 0.25
 done
+printf 'Local servers did not become ready.\n' >&2
 exit 1
