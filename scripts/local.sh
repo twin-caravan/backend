@@ -2,8 +2,8 @@
 set -euo pipefail
 mode=${1:-run}
 case "$mode" in
-    run|test|test-frontend|preflight) ;;
-    *) printf 'Usage: %s [run|test|test-frontend|preflight]\n' "$0" >&2; exit 2 ;;
+    run|demo|test|test-frontend|preflight) ;;
+    *) printf 'Usage: %s [run|demo|test|test-frontend|preflight]\n' "$0" >&2; exit 2 ;;
 esac
 if [[ $mode == preflight && -z ${OPENAI_API_KEY:-} ]]; then
     printf 'OPENAI_API_KEY is required for live preflight.\n' >&2
@@ -13,6 +13,7 @@ backend=$(cd "$(dirname "$0")/.." && pwd)
 ai=$(cd "$backend/../ai" && pwd)
 python=${CARAVAN_PYTHON:-"$backend/.venv/bin/python"}
 export AI_INTERNAL_KEY=${AI_INTERNAL_KEY:-$(openssl rand -hex 24)}
+db_dir=
 if [[ $mode != run ]]; then
     db_dir=$(mktemp -d)
     export CARAVAN_DB="$db_dir/test.sqlite3"
@@ -39,6 +40,10 @@ for i in {1..30}; do
             test) "$python" "$backend/smoke.py" ;;
             test-frontend) BACKEND_ORIGIN=http://127.0.0.1:8080 node "$backend/examples/frontend-flow.mjs" ;;
             preflight) AI_BASE_URL=http://127.0.0.1:8001 "$python" "$ai/preflight.py" ;;
+            demo)
+                printf 'Fresh demo ready at http://127.0.0.1:8080 (Ctrl+C to stop).\n'
+                wait "$backend_pid"
+                ;;
             run) wait "$backend_pid" ;;
         esac
         exit
