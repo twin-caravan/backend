@@ -8,6 +8,18 @@ from jsonschema import Draft202012Validator, ValidationError
 from config import SPEC
 
 
+def _connection_fallback(payload: dict) -> str:
+    buyer_tags = [tag.strip() for tag in payload["buyerTags"] if tag.strip()]
+    seller_tags = {tag.strip() for tag in payload["sellerTags"]}
+    shared_tag = next((tag for tag in buyer_tags if tag in seller_tags), None)
+
+    if shared_tag:
+        return f"이 물건을 맡긴 여행자의 코디에도 ‘{shared_tag}’ 포인트가 있었어. 네 코디에서도 그 느낌을 이어갈 수 있겠어."
+    if buyer_tags:
+        return f"네 코디의 ‘{buyer_tags[0]}’ 포인트 곁에 이 물건을 더해보면 어떨까?"
+    return "네 코디에 작은 포인트로 더해봐도 좋겠어."
+
+
 def ai(path, payload):
     try:
         response = httpx.post(
@@ -36,7 +48,7 @@ def ai(path, payload):
             )
         if path == "connection":
             return dict(
-                connection="네 코디에 작은 포인트로 더해봐도 좋겠어.",
+                connection=_connection_fallback(payload),
                 generationMode="TEMPLATE",
                 warnings=["AI_UNAVAILABLE"],
             )
