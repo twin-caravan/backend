@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
 const origin = process.env.BACKEND_ORIGIN ?? "http://127.0.0.1:8080";
@@ -42,10 +43,12 @@ const [outfit] = await api("/me/outfits", { token: seller });
 const image = await fetch(new URL(outfit.imageUrl, origin));
 if (!image.ok) throw new Error("등록 화면 이미지 조회 실패");
 await image.arrayBuffer();
-const { tags } = await api("/outfits/analyze", {
+const { tags, warnings } = await api("/outfits/analyze", {
   token: seller,
   body: { assetId: outfit.assetId },
 });
+assert.ok(tags.length > 0);
+assert.ok(!warnings.includes("AI_UNAVAILABLE"));
 const listing = await api("/listings", {
   token: seller,
   body: {
@@ -57,6 +60,22 @@ const listing = await api("/listings", {
     exchangeCondition: { itemId: "brooch", quantity: 1 },
   },
 });
+const buyer = (await api("/demo/session", { body: { userId: "u_buyer" } }))
+  .accessToken;
+async function findInBuyerBag(id) {
+  const query = new URLSearchParams({ limit: "1" });
+  do {
+    const { items, nextCursor } = await api(`/listings?${query}`, {
+      token: buyer,
+    });
+    const match = items.find((item) => item.id === id);
+    if (match) return match;
+    if (nextCursor === null) return undefined;
+    query.set("cursor", nextCursor);
+  } while (true);
+}
+
+assert.equal(await findInBuyerBag(listing.id), undefined);
 const path = `/listings/${listing.id}`;
 const draft = await api(path + "/story-drafts", {
   token: seller,
@@ -65,7 +84,9 @@ const draft = await api(path + "/story-drafts", {
     includeSellerStory: false,
   },
 });
-await api(path + "/publish", {
+assert.ok(draft.intro.trim());
+assert.ok(!draft.warnings.includes("AI_UNAVAILABLE"));
+const publication = {
   token: seller,
   body: {
     expectedRevision: listing.revision,
@@ -77,26 +98,50 @@ await api(path + "/publish", {
       publishSellerStory: false,
     },
   },
-});
+};
+await assert.rejects(
+  api(path + "/publish", {
+    ...publication,
+    body: {
+      ...publication.body,
+      consent: { ...publication.body.consent, publishIntro: false },
+    },
+  }),
+  /409 INVALID_STATE/,
+);
+assert.equal(await findInBuyerBag(listing.id), undefined);
+await api(path + "/publish", publication);
 
-const buyer = (await api("/demo/session", { body: { userId: "u_buyer" } }))
-  .accessToken;
-const item = await api(path, { token: buyer });
-if (!item.seller.avatarUrl || !item.story?.intro)
-  throw new Error("공개 코디·소개 누락");
+const item = await findInBuyerBag(listing.id);
+assert.ok(item);
+assert.equal(item.status, "ACTIVE");
+assert.equal(item.story.intro, draft.intro);
+assert.equal(item.story.sellerStory, null);
+assert.deepEqual(item.seller.tags, tags);
+assert.ok(item.seller.avatarUrl);
+assert.ok((await fetch(new URL(item.seller.avatarUrl, origin))).ok);
+assert.deepEqual(await api(path, { token: buyer }), item);
 const [buyerOutfit] = await api("/me/outfits", { token: buyer });
 const buyerAnalysis = await api("/outfits/analyze", {
   token: buyer,
   body: { assetId: buyerOutfit.assetId },
 });
-const { connection } = await api(path + "/connection", {
+const connectionResult = await api(path + "/connection", {
   token: buyer,
   body: {
     buyerTags: buyerAnalysis.tags,
     request: "내 코디에 어울리는 점을 알려줘.",
   },
 });
-if (!connection.trim()) throw new Error("구매자 연결 멘트 누락");
+assert.ok(connectionResult.connection.trim());
+if (
+  connectionResult.generationMode === "TEMPLATE" &&
+  tags.includes("별 장식") &&
+  buyerAnalysis.tags.includes("별 장식")
+) {
+  assert.match(connectionResult.connection, /별 장식/);
+}
+assert.ok(!connectionResult.warnings.includes("AI_UNAVAILABLE"));
 const afterConnection = await api(path, { token: buyer });
 if (afterConnection.story?.intro !== item.story.intro) {
   throw new Error("구매자 연결 멘트가 판매자 승인 소개를 변경했습니다.");

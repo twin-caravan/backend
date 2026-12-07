@@ -1,0 +1,48 @@
+# 판매자 등록과 구매자 가방 연동
+
+로컬 API는 `http://127.0.0.1:8080/api/v1`을 사용합니다. 요청·응답 전체 스키마는 [OpenAPI 계약](../shared/openapi.json)과 실행 중인 서버의 [Swagger UI](http://127.0.0.1:8080/docs)에서 확인할 수 있습니다.
+
+| 화면 단계 | 요청 | 화면에서 사용할 데이터 |
+| --- | --- | --- |
+| 데모 계정 접속 | `POST /demo/session` | `{"userId":"u_seller"}` 또는 `{"userId":"u_buyer"}`를 보내고 발급받은 `accessToken`을 이후 요청의 `Authorization: Bearer …`에 사용 |
+| 물건과 코디 선택 | `GET /me/inventory`, `GET /me/outfits` | 재고는 `quantity - reservedQuantity`가 2 이상인 물건을 등록할 수 있음. 코디는 `assetId`와 `imageUrl`을 사용 |
+| 코디 분석 | `POST /outfits/analyze` | `{"assetId":"moon"}`처럼 목록에서 고른 ID를 전송. 반환된 `tags`를 검토하고 `warnings`가 있으면 표시 |
+| 비공개 등록 | `POST /listings` | 아래 예시의 품목·코디·거래 조건을 전송. 반환된 `id`와 `revision`을 보관 |
+| 소개 미리보기 | `POST /listings/{id}/story-drafts` | `{"expectedRevision":1,"includeSellerStory":false}`의 버전은 등록 응답에서 가져옴. `draftId`를 보관하고 `intro`를 확인·수정할 수 있게 표시 |
+| 공개 확정 | `POST /listings/{id}/publish` | 사용자가 선택한 공개 범위와 최종 소개를 전송. 성공 응답의 `status`는 `ACTIVE` |
+| 구매자 가방 | `GET /listings?limit=20` | 구매자 토큰으로 다시 조회. `nextCursor`가 있으면 다음 요청의 `cursor`로 전달. 상품 화면에서는 `GET /listings/{id}` 사용 |
+
+등록 요청 예시입니다. `purchasePrice`와 `exchangeCondition` 중 적어도 하나를 설정합니다.
+
+```json
+{
+  "itemId": "hat",
+  "outfitAssetId": "moon",
+  "sellerTags": ["보라색", "별 장식"],
+  "sellerStory": null,
+  "purchasePrice": 300,
+  "exchangeCondition": { "itemId": "brooch", "quantity": 1 }
+}
+```
+
+공개 요청은 다음 형태입니다. 화면에서는 실제 `revision`, `draftId`, 사용자가 확인한 최종 문구와 체크박스 값을 넣습니다.
+
+```json
+{
+  "expectedRevision": 1,
+  "draftId": "<초안 응답의 draftId>",
+  "intro": "별 장식이 들어간 코디를 즐기던 여행자가 맡긴 모자야.",
+  "consent": {
+    "publishIntro": true,
+    "publishAvatar": true,
+    "publishSellerStory": false
+  }
+}
+```
+
+- `publishIntro`는 소개 공개 확정에 필요합니다. 공개 전 초안은 판매자만 조회할 수 있고 구매자 가방에 나타나지 않습니다.
+- `publishAvatar`는 아바타 이미지 공개 선택입니다. 코디 태그는 공개 상품의 일부로 전달되므로 승인 화면에서 함께 보여주세요. 구매자 화면에서는 `seller.avatarUrl`이 있을 때만 이미지를 표시합니다. 상대 경로는 백엔드 주소를 기준으로 해석합니다.
+- `includeSellerStory`는 초안 생성에 사연을 전달할지 결정합니다. `publishSellerStory`는 사연 원문을 응답에 붙일지 결정합니다. 사연을 초안에 사용한 경우 승인 화면에서 최종 문구에 사연 내용이 남아 있는지 확인할 수 있어야 합니다.
+- 오류는 `error.code`, `error.message`, `error.requestId`로 전달됩니다. `STALE_REVISION`이면 판매자 토큰으로 현재 상품을 다시 조회하세요. 작성 중 취소할 때 `POST /listings/{id}/withdraw`에 현재 `expectedRevision`을 보내면 예약 재고가 풀립니다.
+
+[실행 가능한 예제](../examples/frontend-flow.mjs)는 코디 선택부터 구매자 가방·상세 조회 및 모의 구매까지 같은 API로 실행합니다. AI 저장소와 백엔드 저장소를 나란히 두고 백엔드에서 `bash scripts/local.sh test-frontend`를 실행하면 임시 DB와 템플릿 AI로 검증할 수 있습니다.
