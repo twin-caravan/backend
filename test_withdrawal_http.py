@@ -2,6 +2,7 @@
 
 import json
 import socket
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,6 +34,7 @@ class WithdrawalOverHttpTest(TestCase):
 
         with (
             TemporaryDirectory() as directory,
+            patch("ai_client.AI_TIMEOUT_SECONDS", 3),
             patch("storage.DB", str(Path(directory) / "test.sqlite3")),
             socket.socket() as public_socket,
             socket.socket() as offline_socket,
@@ -60,13 +62,17 @@ class WithdrawalOverHttpTest(TestCase):
                 origin = f"http://127.0.0.1:{public_socket.getsockname()[1]}"
                 with httpx.Client(base_url=origin + "/api/v1", timeout=25) as client:
                     self.check_withdrawal(
-                        client, offline_socket.getsockname()[1], stalled_ai.server_port
+                        client,
+                        offline_socket.getsockname()[1],
+                        stalled_ai.server_port,
+                        upstream_received,
                     )
 
                 self.assertTrue(upstream_received.is_set())
-                self.assertEqual(len(upstream_payloads), 1)
-                self.assertEqual(upstream_payloads[0]["sellerTags"], [])
-                self.assertEqual(upstream_payloads[0]["approvedIntro"], "")
+                self.assertEqual(len(upstream_payloads), 2)
+                self.assertIn("별 장식", upstream_payloads[0]["sellerTags"])
+                self.assertEqual(upstream_payloads[1]["sellerTags"], [])
+                self.assertEqual(upstream_payloads[1]["approvedIntro"], "")
             finally:
                 release_upstream.set()
                 stalled_ai.shutdown()
@@ -75,7 +81,7 @@ class WithdrawalOverHttpTest(TestCase):
                 backend.join(timeout=10)
                 self.assertFalse(backend.is_alive())
 
-    def check_withdrawal(self, client, offline_port, stalled_port):
+    def check_withdrawal(self, client, offline_port, stalled_port, upstream_received):
         def session(user_id):
             response = client.post("/demo/session", json={"userId": user_id})
             response.raise_for_status()
@@ -100,12 +106,27 @@ class WithdrawalOverHttpTest(TestCase):
         self.assertIn("별 장식", connection(offline_port))
         listing = client.get(path, headers=seller)
         listing.raise_for_status()
-        response = client.post(
-            path + "/story/withdraw",
-            headers=seller,
-            json={"expectedRevision": listing.json()["revision"]},
-        )
-        response.raise_for_status()
+        with (
+            patch.dict(
+                "os.environ", {"AI_BASE_URL": f"http://127.0.0.1:{stalled_port}"}
+            ),
+            ThreadPoolExecutor(max_workers=1) as pool,
+        ):
+            pending = pool.submit(
+                client.post, path + "/connection", headers=buyer, json=request
+            )
+            self.assertTrue(upstream_received.wait(2))
+            response = client.post(
+                path + "/story/withdraw",
+                headers=seller,
+                json={"expectedRevision": listing.json()["revision"]},
+            )
+            response.raise_for_status()
+            stale = pending.result(timeout=5)
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(stale.json()["error"]["code"], "STALE_REVISION")
+        self.assertNotIn("별 장식", stale.text)
+
         bag = client.get("/listings", headers=buyer)
         bag.raise_for_status()
         redacted = next(item for item in bag.json()["items"] if item["id"] == "lst_hat")
