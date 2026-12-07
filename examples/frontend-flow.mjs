@@ -150,13 +150,14 @@ const buyerAnalysis = await api("/outfits/analyze", {
   token: buyer,
   body: { assetId: buyerOutfit.assetId },
 });
-const connectionResult = await api(path + "/connection", {
+const connectionRequest = {
   token: buyer,
   body: {
     buyerTags: buyerAnalysis.tags,
     request: "내 코디에 어울리는 점을 알려줘.",
   },
-});
+};
+const connectionResult = await api(path + "/connection", connectionRequest);
 assert.ok(connectionResult.connection.trim());
 if (
   connectionResult.generationMode === "TEMPLATE" &&
@@ -169,6 +170,29 @@ assert.ok(!connectionResult.warnings.includes("AI_UNAVAILABLE"));
 const afterConnection = await api(path, { token: buyer });
 if (afterConnection.story?.intro !== item.story.intro) {
   throw new Error("구매자 연결 멘트가 판매자 승인 소개를 변경했습니다.");
+}
+
+await api(path + "/story/withdraw", {
+  token: seller,
+  body: { expectedRevision: item.revision },
+});
+const redacted = await findInBuyerBag(listing.id);
+assert.ok(redacted);
+assert.equal(redacted.status, "ACTIVE");
+assert.equal(redacted.story, null);
+assert.equal(redacted.seller.avatarUrl, null);
+assert.deepEqual(redacted.seller.tags, []);
+assert.equal(redacted.seller.nickname, "여행자");
+
+const afterWithdrawal = await api(path + "/connection", connectionRequest);
+assert.ok(afterWithdrawal.connection.trim());
+assert.ok(!afterWithdrawal.warnings.includes("AI_UNAVAILABLE"));
+if (
+  afterWithdrawal.generationMode === "TEMPLATE" &&
+  buyerAnalysis.tags[0] === "초록색"
+) {
+  assert.match(afterWithdrawal.connection, /초록색/);
+  assert.doesNotMatch(afterWithdrawal.connection, /별 장식/);
 }
 
 const trade = {

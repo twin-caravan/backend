@@ -147,7 +147,7 @@ def handle(op, request, body, listing_id):
                 return public
             if public["status"] not in {"ACTIVE", "SOLD"}:
                 fail("INVALID_STATE")
-            return ai(
+            connection = ai(
                 "connection",
                 dict(
                     item=public["item"],
@@ -156,6 +156,14 @@ def handle(op, request, body, listing_id):
                     **body,
                 ),
             )
+            # The AI call may overlap a seller withdrawing public information.
+            with database() as latest:
+                if (
+                    listing_row(latest, listing_id)["public"]["revision"]
+                    != public["revision"]
+                ):
+                    fail("STALE_REVISION")
+            return connection
         own(row, user)
         if body["expectedRevision"] != public["revision"]:
             fail("STALE_REVISION")
