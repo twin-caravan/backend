@@ -7,6 +7,8 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from config import SPEC
 
+AI_TIMEOUT_SECONDS = 15
+
 
 def _connection_fallback(payload: dict) -> str:
     buyer_tags = [tag.strip() for tag in payload["buyerTags"] if tag.strip()]
@@ -26,7 +28,7 @@ def ai(path, payload):
             os.getenv("AI_BASE_URL", "http://127.0.0.1:8001") + "/internal/v1/" + path,
             headers={"X-Internal-Key": os.getenv("AI_INTERNAL_KEY", "local-demo")},
             json=payload,
-            timeout=15,
+            timeout=AI_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
         value = response.json()
