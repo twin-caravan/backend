@@ -49,3 +49,5 @@ test 모드는 임시 DB와 템플릿 AI를 사용합니다. 일반 실행에서
 Python은 Ruff로 검사하고 포맷합니다. 프론트 연동 예제는 Prettier로 포맷하며, 두 검사 모두 PR에서 실행합니다.
 
 연동 예제는 CORS 사전 요청과 구매자 연결 멘트도 검사합니다. 기본값과 다른 프론트 주소를 쓰는 경우 서버의 FRONTEND_ORIGIN과 예제의 DEMO_FRONTEND_ORIGIN을 같은 주소로 설정합니다.
+
+[판매자 등록과 구매자 가방 API 명세](docs/seller-publication-api.md)에는 화면별 요청, 공개 동의 필드, 실패 시 처리와 실행 예제가 들어 있습니다.
