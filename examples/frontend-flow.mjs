@@ -49,7 +49,7 @@ const { tags, warnings } = await api("/outfits/analyze", {
 });
 assert.ok(tags.length > 0);
 assert.ok(!warnings.includes("AI_UNAVAILABLE"));
-const listing = await api("/listings", {
+const registration = {
   token: seller,
   body: {
     itemId: "hat",
@@ -59,7 +59,26 @@ const listing = await api("/listings", {
     purchasePrice: 300,
     exchangeCondition: { itemId: "brooch", quantity: 1 },
   },
-});
+};
+const originalStock = (await api("/me/inventory", { token: seller })).find(
+  ({ item }) => item.id === registration.body.itemId,
+);
+const cancelledDraft = await api("/listings", registration);
+const withdrawPath = `/listings/${cancelledDraft.id}/withdraw`;
+const withdrawal = {
+  token: seller,
+  body: { expectedRevision: cancelledDraft.revision },
+};
+const cancelled = await api(withdrawPath, withdrawal);
+assert.equal(cancelled.status, "CANCELLED");
+await assert.rejects(api(withdrawPath, withdrawal), /409 STALE_REVISION/);
+assert.deepEqual(
+  (await api("/me/inventory", { token: seller })).find(
+    ({ item }) => item.id === registration.body.itemId,
+  ),
+  originalStock,
+);
+const listing = await api("/listings", registration);
 const buyer = (await api("/demo/session", { body: { userId: "u_buyer" } }))
   .accessToken;
 async function findInBuyerBag(id) {
@@ -111,6 +130,11 @@ await assert.rejects(
 );
 assert.equal(await findInBuyerBag(listing.id), undefined);
 await api(path + "/publish", publication);
+await assert.rejects(api(path + "/publish", publication), /409 STALE_REVISION/);
+const recovered = await api(path, { token: seller });
+assert.equal(recovered.status, "ACTIVE");
+assert.equal(recovered.revision, listing.revision + 1);
+assert.equal(await findInBuyerBag(cancelledDraft.id), undefined);
 
 const item = await findInBuyerBag(listing.id);
 assert.ok(item);
@@ -175,4 +199,5 @@ if (
     "새 데모 DB에서 구매 후 잔액 또는 등록 상태가 예상과 다릅니다.",
   );
 }
+assert.equal(await findInBuyerBag(listing.id), undefined);
 console.log(`구매 완료 · ${item.item.name} · 잔액 ${me.balance} DEMO_COIN`);

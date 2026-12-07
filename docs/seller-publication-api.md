@@ -46,3 +46,7 @@
 - 오류는 `error.code`, `error.message`, `error.requestId`로 전달됩니다. `STALE_REVISION`이면 판매자 토큰으로 현재 상품을 다시 조회하세요. 작성 중 취소할 때 `POST /listings/{id}/withdraw`에 현재 `expectedRevision`을 보내면 예약 재고가 풀립니다.
 
 [실행 가능한 예제](../examples/frontend-flow.mjs)는 코디 선택부터 구매자 가방·상세 조회 및 모의 구매까지 같은 API로 실행합니다. AI 저장소와 백엔드 저장소를 나란히 두고 백엔드에서 `bash scripts/local.sh test-frontend`를 실행하면 임시 DB와 템플릿 AI로 검증할 수 있습니다.
+
+## 응답을 받지 못했을 때
+
+공개 확정이나 철회 요청의 응답을 받지 못하면 판매자 토큰으로 `GET /listings/{id}`를 호출해 서버 상태를 확인합니다. 공개를 보낸 뒤 `ACTIVE`가 확인되면 공개 성공으로 처리합니다. 이미 거래된 경우 `SOLD`가 반환될 수 있습니다. 철회를 보낸 뒤 `CANCELLED`이면 목록을 갱신합니다. 이전 버전으로 다시 요청하면 `409 STALE_REVISION`이 반환될 수 있으므로 서버에서 확인한 상태를 화면에 표시합니다.
