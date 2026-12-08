@@ -60,3 +60,5 @@
 AI 서버 연결이 거부되거나 응답 시간이 초과되면 멘트 응답에 `generationMode: "TEMPLATE"`과 `warnings: ["AI_UNAVAILABLE"]`이 포함됩니다. 코디 공개가 철회된 상품의 대체 멘트는 구매자 코디만 참고합니다.
 
 AI 서버가 응답했지만 외부 모델 호출이나 응답 검증에 실패한 경우, AI 서버의 대체 멘트에는 `MODEL_UNAVAILABLE` 경고가 붙습니다. 두 경우 모두 반환된 `connection`을 화면에 표시할 수 있습니다.
+
+API 응답은 `Cache-Control: no-store`를 반환합니다. 화면 내부에 보관하는 상품 데이터는 재조회 결과로 갱신합니다.

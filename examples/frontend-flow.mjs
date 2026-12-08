@@ -12,6 +12,7 @@ async function api(path, { token, body, key } = {}) {
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  assert.equal(response.headers.get("cache-control"), "no-store");
   const data = await response.json();
   if (!response.ok)
     throw new Error(`${response.status} ${data.error?.code ?? path}`);
