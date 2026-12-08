@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from jsonschema import Draft202012Validator
 
@@ -34,6 +34,7 @@ async def errors(request, exc):
     return JSONResponse(
         {"error": {"code": exc.code, "message": exc.message, "requestId": uuid4().hex}},
         status_code=exc.status,
+        headers={"Cache-Control": "no-store"},
     )
 
 
@@ -50,7 +51,7 @@ def endpoint(operation):
         else None
     )
 
-    async def run(request: Request):
+    async def run(request: Request, response: Response):
         body = {}
         if validator:
             try:
@@ -60,13 +61,18 @@ def endpoint(operation):
             error = next(validator.iter_errors(body), None)
             if error:
                 fail("VALIDATION_ERROR", 422)
-        return await run_in_threadpool(
+        result = await run_in_threadpool(
             handle,
             operation["operationId"],
             request,
             body,
             request.path_params.get("listingId"),
         )
+
+        # Listings and account data can change after a consent or trade action.
+        target = result if isinstance(result, Response) else response
+        target.headers["Cache-Control"] = "no-store"
+        return result
 
     return run
 
