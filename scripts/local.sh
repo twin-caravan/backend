@@ -2,16 +2,23 @@
 set -euo pipefail
 mode=${1:-run}
 case "$mode" in
-    run|demo|test|test-frontend|preflight) ;;
-    *) printf 'Usage: %s [run|demo|test|test-frontend|preflight]\n' "$0" >&2; exit 2 ;;
+    run|demo|demo-live|test|test-frontend|verify|preflight) ;;
+    *) printf 'Usage: %s [run|demo|demo-live|test|test-frontend|verify|preflight]\n' "$0" >&2; exit 2 ;;
 esac
-if [[ $mode == preflight && -z ${OPENAI_API_KEY:-} ]]; then
-    printf 'OPENAI_API_KEY is required for live preflight.\n' >&2
+if [[ ( $mode == preflight || $mode == demo-live ) && -z ${OPENAI_API_KEY:-} ]]; then
+    printf 'OPENAI_API_KEY is required for %s.\n' "$mode" >&2
     exit 2
 fi
 backend=$(cd "$(dirname "$0")/.." && pwd)
 ai=$(cd "$backend/../ai" && pwd)
 python=${CARAVAN_PYTHON:-"$backend/.venv/bin/python"}
+if [[ $mode == verify ]]; then
+    (cd "$ai" && "$python" -m unittest -v)
+    (cd "$backend" && "$python" -m unittest -v)
+    bash "$backend/scripts/local.sh" test
+    bash "$backend/scripts/local.sh" test-frontend
+    exit
+fi
 # Check both ports before starting either service or opening a database.
 "$python" - <<'PYTHON'
 import socket
@@ -30,7 +37,7 @@ db_dir=
 if [[ $mode != run ]]; then
     db_dir=$(mktemp -d)
     export CARAVAN_DB="$db_dir/test.sqlite3"
-    if [[ $mode != preflight ]]; then unset OPENAI_API_KEY; fi
+    if [[ $mode != preflight && $mode != demo-live ]]; then unset OPENAI_API_KEY; fi
     export AI_BASE_URL=http://127.0.0.1:8001
 fi
 (cd "$ai" && exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001) &
@@ -57,7 +64,7 @@ for i in {1..30}; do
             test) "$python" "$backend/smoke.py" ;;
             test-frontend) BACKEND_ORIGIN=http://127.0.0.1:8080 node "$backend/examples/frontend-flow.mjs" ;;
             preflight) AI_BASE_URL=http://127.0.0.1:8001 "$python" "$ai/preflight.py" ;;
-            demo)
+            demo|demo-live)
                 printf 'Fresh demo ready at http://127.0.0.1:8080 (Ctrl+C to stop).\n'
                 wait "$backend_pid"
                 ;;
