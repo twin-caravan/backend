@@ -8,13 +8,6 @@ from config import DB, FIXTURE, ITEMS, OUTFITS
 
 
 def seed():
-    listing = FIXTURE["listingPage"]["items"][0]
-    listing = {
-        **listing,
-        "item": ITEMS["hat"],
-        "seller": {**listing["seller"], "avatarUrl": "/assets/moon.jpg"},
-        "story": {**listing["story"], "generationMode": "TEMPLATE"},
-    }
     return {
         "users": {u["id"]: u for u in FIXTURE["users"]},
         "sessions": {},
@@ -26,7 +19,13 @@ def seed():
             }
             for u in OUTFITS.values()
         },
-        "listings": {listing["id"]: {"owner": "u_seller", "public": listing}},
+        "listings": {
+            listing["id"]: {
+                "owner": "u_seller",
+                "public": {**listing, "item": ITEMS[listing["item"]["id"]]},
+            }
+            for listing in FIXTURE["listingPage"]["items"]
+        },
         "trades": [],
         "keys": {},
     }

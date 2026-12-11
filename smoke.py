@@ -157,3 +157,24 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     assert call("GET", "/me", buyer)["balance"] == 800
     assert call("GET", "/me", seller)["balance"] == 200
     print("PASS: simultaneous purchase transfers assets once")
+
+    bag = call("GET", "/listings", buyer)["items"]
+    added_items = {"moon_clasp", "petal_cape", "petal_bag"}
+    assert added_items <= {listing["item"]["id"] for listing in bag}
+    for listing in bag:
+        if listing["item"]["id"] in added_items:
+            assert listing["status"] == "ACTIVE"
+            image = client.get("http://127.0.0.1:8080" + listing["item"]["imageUrl"])
+            assert image.status_code == 200
+            assert image.headers["content-type"] == "image/png"
+    purchase = call(
+        "POST",
+        "/trades",
+        buyer,
+        dict(listingId="lst_moon_clasp", mode="PURCHASE"),
+        str(uuid4()),
+        201,
+    )
+    assert purchase["receivedItemId"] == "moon_clasp"
+    assert purchase["paidCoins"] == 180
+    print("PASS: expanded merchant inventory, images, and purchase")
