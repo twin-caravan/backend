@@ -5,14 +5,15 @@ case "$mode" in
     run|demo|demo-live|test|test-frontend|verify|preflight) ;;
     *) printf 'Usage: %s [run|demo|demo-live|test|test-frontend|verify|preflight]\n' "$0" >&2; exit 2 ;;
 esac
-if [[ ( $mode == preflight || $mode == demo-live ) && -z ${OPENAI_API_KEY:-} ]]; then
-    printf 'OPENAI_API_KEY is required for %s.\n' "$mode" >&2
+if [[ ( $mode == preflight || $mode == demo-live ) && ${AI_PROVIDER:-} != ollama && -z ${OPENAI_API_KEY:-} ]]; then
+    printf 'Set OPENAI_API_KEY or AI_PROVIDER=ollama for %s.\n' "$mode" >&2
     exit 2
 fi
 backend=$(cd "$(dirname "$0")/.." && pwd)
 ai=$(cd "$backend/../ai" && pwd)
 python=${CARAVAN_PYTHON:-"$backend/.venv/bin/python"}
 if [[ $mode == verify ]]; then
+    unset OPENAI_API_KEY AI_PROVIDER
     (cd "$ai" && "$python" -m unittest -v)
     (cd "$backend" && "$python" -m unittest -v)
     bash "$backend/scripts/local.sh" test
@@ -37,7 +38,9 @@ db_dir=
 if [[ $mode != run ]]; then
     db_dir=$(mktemp -d)
     export CARAVAN_DB="$db_dir/test.sqlite3"
-    if [[ $mode != preflight && $mode != demo-live ]]; then unset OPENAI_API_KEY; fi
+    if [[ $mode != preflight && $mode != demo-live ]]; then
+        unset OPENAI_API_KEY AI_PROVIDER
+    fi
     export AI_BASE_URL=http://127.0.0.1:8001
 fi
 (cd "$ai" && exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001) &
