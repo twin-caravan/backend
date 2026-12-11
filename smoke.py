@@ -81,7 +81,8 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
             ),
         ),
     )
-    assert active["seller"]["avatarUrl"] and active["story"]["sellerStory"] is None
+    assert active["seller"]["avatarUrl"] == seller_outfits[0]["imageUrl"]
+    assert active["story"]["sellerStory"] is None
     assert active["story"]["sourceType"] == "OUTFIT_ONLY"
     key = str(uuid4())
     trade = dict(listingId=listing["id"], mode="EXCHANGE")

@@ -56,7 +56,7 @@ def handle(op, request, body, listing_id):
             return state["users"][user]
         if op == "getOutfits":
             return [
-                dict(assetId=asset, imageUrl=f"/assets/{asset}.jpg")
+                dict(assetId=asset, imageUrl=f"/assets/demo-{asset}-traveler.png")
                 for asset, owner in OUTFITS.items()
                 if owner == user
             ]
@@ -94,7 +94,7 @@ def handle(op, request, body, listing_id):
                 "outfit-tags",
                 {
                     "assetId": asset,
-                    "imageUrl": f"http://127.0.0.1:8080/assets/{asset}.jpg",
+                    "imageUrl": f"http://127.0.0.1:8080/assets/demo-{asset}-traveler.png",
                 },
             )
         if op == "createListing":
@@ -216,7 +216,7 @@ def handle(op, request, body, listing_id):
             )
             public["seller"].update(
                 tags=data["sellerTags"],
-                avatarUrl=f"/assets/{data['outfitAssetId']}.jpg"
+                avatarUrl=f"/assets/demo-{data['outfitAssetId']}-traveler.png"
                 if consent["publishAvatar"] and data["outfitAssetId"]
                 else None,
             )

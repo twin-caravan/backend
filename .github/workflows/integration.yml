@@ -16,8 +16,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: twin-caravan/ai
-          ref: ac5c80053a1ebcd8dba74e6c2c11eb78090ab0ce
+          ref: 73ac56690336e2122ca46c836e2365e1f6a3c36c
           path: ai
+      - name: Check that the browser and AI share the same outfit images
+        run: |
+          cmp backend/assets/demo-moon-traveler.png ai/assets/demo-moon-traveler.png
+          cmp backend/assets/demo-forest-traveler.png ai/assets/demo-forest-traveler.png
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
