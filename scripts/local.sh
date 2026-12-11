@@ -5,15 +5,23 @@ case "$mode" in
     run|demo|demo-live|test|test-frontend|verify|preflight) ;;
     *) printf 'Usage: %s [run|demo|demo-live|test|test-frontend|verify|preflight]\n' "$0" >&2; exit 2 ;;
 esac
-if [[ ( $mode == preflight || $mode == demo-live ) && ${AI_PROVIDER:-} != ollama && -z ${OPENAI_API_KEY:-} ]]; then
-    printf 'Set OPENAI_API_KEY or AI_PROVIDER=ollama for %s.\n' "$mode" >&2
+backend=$(cd "$(dirname "$0")/.." && pwd)
+if [[ ( $mode == run || $mode == preflight || $mode == demo-live ) && ${AI_PROVIDER:-} == gemini ]]; then
+    if [[ -z ${GEMINI_API_KEY:-} && -r $backend/.gemini-key ]]; then
+        IFS= read -r GEMINI_API_KEY < "$backend/.gemini-key" || true
+    fi
+    if [[ -z ${GEMINI_API_KEY:-} ]]; then
+        printf 'Set GEMINI_API_KEY or put the key in %s/.gemini-key.\n' "$backend" >&2
+        exit 2
+    fi
+elif [[ ( $mode == preflight || $mode == demo-live ) && ${AI_PROVIDER:-} != ollama && -z ${OPENAI_API_KEY:-} ]]; then
+    printf 'Set OPENAI_API_KEY or choose AI_PROVIDER=ollama or gemini for %s.\n' "$mode" >&2
     exit 2
 fi
-backend=$(cd "$(dirname "$0")/.." && pwd)
 ai=$(cd "$backend/../ai" && pwd)
 python=${CARAVAN_PYTHON:-"$backend/.venv/bin/python"}
 if [[ $mode == verify ]]; then
-    unset OPENAI_API_KEY AI_PROVIDER
+    unset OPENAI_API_KEY GEMINI_API_KEY AI_PROVIDER
     (cd "$ai" && "$python" -m unittest -v)
     (cd "$backend" && "$python" -m unittest -v)
     bash "$backend/scripts/local.sh" test
@@ -39,13 +47,25 @@ if [[ $mode != run ]]; then
     db_dir=$(mktemp -d)
     export CARAVAN_DB="$db_dir/test.sqlite3"
     if [[ $mode != preflight && $mode != demo-live ]]; then
-        unset OPENAI_API_KEY AI_PROVIDER
+        unset OPENAI_API_KEY GEMINI_API_KEY AI_PROVIDER
     fi
     export AI_BASE_URL=http://127.0.0.1:8001
 fi
-(cd "$ai" && exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001) &
+(
+    cd "$ai"
+    if [[ ${AI_PROVIDER:-} == gemini ]]; then
+        export GEMINI_API_KEY
+    else
+        unset GEMINI_API_KEY
+    fi
+    exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001
+) &
 ai_pid=$!
-(cd "$backend" && exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8080) &
+(
+    cd "$backend"
+    unset GEMINI_API_KEY
+    exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8080
+) &
 backend_pid=$!
 cleanup() {
     kill "$ai_pid" "$backend_pid" 2>/dev/null || true

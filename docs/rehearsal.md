@@ -36,3 +36,16 @@ AI_PROVIDER=ollama bash scripts/local.sh demo-live
 ```
 
 기본 모델은 `gemma3:4b`입니다. 다른 Ollama 모델을 쓰려면 이미지 입력과 구조화 출력을 지원하는 모델을 내려받고 `AI_MODEL`에 지정합니다. 모델은 로컬에서 추론하며 OpenAI API 키 없이 실행됩니다. 첫 실행은 모델 적재 시간이 걸리므로 촬영 전에 `preflight`를 실행하세요. 실패하면 API는 템플릿으로 전환하고 `preflight`는 실패 원인을 표시합니다.
+
+## Gemini API로 촬영
+
+백엔드 폴더의 `.gemini-key` 파일에 [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 API 키 한 줄을 저장합니다. 따옴표나 변수명 없이 키만 넣습니다. 파일은 Git에서 제외되며, 로컬 실행기가 키를 AI 프로세스에만 전달합니다. 이미 `GEMINI_API_KEY` 환경변수를 설정했다면 그 값을 우선 사용합니다.
+
+```sh
+AI_PROVIDER=gemini bash scripts/local.sh preflight
+AI_PROVIDER=gemini bash scripts/local.sh demo-live
+```
+
+기본 모델은 `gemini-3.5-flash-lite`입니다. 프로젝트에서 다른 Gemini 모델을 사용하려면 `AI_MODEL`을 지정합니다. [모델별 Google 요금과 무료 한도](https://ai.google.dev/gemini-api/docs/pricing)는 프로젝트에서 확인하세요. 촬영 전 점검은 데모 이미지 두 장, 상품 소개 두 건, 구매자 맞춤 멘트 한 건을 Gemini에 요청합니다. 모델 응답을 받지 못하면 API는 템플릿으로 전환하고 촬영 전 점검은 실패로 표시합니다.
+
+로컬 모델로 돌아갈 때는 서버를 종료하고 `AI_PROVIDER=ollama bash scripts/local.sh demo-live`로 다시 실행합니다. API 응답 형식은 두 모드에서 같습니다.
