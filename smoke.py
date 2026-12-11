@@ -167,6 +167,11 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
             image = client.get("http://127.0.0.1:8080" + listing["item"]["imageUrl"])
             assert image.status_code == 200
             assert image.headers["content-type"] == "image/png"
+            avatar_url = listing["seller"]["avatarUrl"]
+            assert avatar_url
+            avatar = client.get("http://127.0.0.1:8080" + avatar_url)
+            assert avatar.status_code == 200
+            assert avatar.headers["content-type"] == "image/png"
     purchase = call(
         "POST",
         "/trades",
