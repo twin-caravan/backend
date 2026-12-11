@@ -133,12 +133,12 @@
         "status": "ACTIVE",
         "revision": 2,
         "seller": {
-          "nickname": "푸른별 여행자",
-          "avatarUrl": null,
+          "nickname": "달빛 여행자",
+          "avatarUrl": "/assets/demo-moon-traveler.png",
           "tags": [
-            "라벤더",
-            "진주",
-            "달 장식"
+            "남색 모자",
+            "레이스",
+            "별 장식"
           ],
           "source": "USER"
         },
@@ -169,12 +169,12 @@
         "status": "ACTIVE",
         "revision": 2,
         "seller": {
-          "nickname": "푸른별 여행자",
-          "avatarUrl": null,
+          "nickname": "이슬숲 여행자",
+          "avatarUrl": "/assets/demo-forest-traveler.png",
           "tags": [
-            "민트색",
+            "초록 망토",
             "꽃 장식",
-            "레이스"
+            "크림색 치마"
           ],
           "source": "USER"
         },
@@ -205,12 +205,12 @@
         "status": "ACTIVE",
         "revision": 2,
         "seller": {
-          "nickname": "푸른별 여행자",
-          "avatarUrl": null,
+          "nickname": "이슬숲 여행자",
+          "avatarUrl": "/assets/demo-forest-traveler.png",
           "tags": [
-            "복숭아빛",
-            "진주",
-            "꽃 장식"
+            "초록 망토",
+            "꽃 장식",
+            "크림색 치마"
           ],
           "source": "USER"
         },
