@@ -27,25 +27,14 @@ def trade(state, user, idempotency_key, body):
     reserved = stock(state, seller, item_id)
     if reserved[1] < 1 or reserved[0] < 1:
         fail("LISTING_UNAVAILABLE")
-    paid, sent = 0, []
+    # The write transaction covers settlement, inventory transfer, and the receipt.
     if body["mode"] == "PURCHASE":
-        paid = listing["purchasePrice"]
-        if paid is None:
-            fail("INVALID_STATE")
-        if state["users"][user]["balance"] < paid:
-            fail("INSUFFICIENT_BALANCE")
-        state["users"][user]["balance"] -= paid
-        state["users"][seller]["balance"] += paid
+        paid = _settle_purchase(state, user, seller, listing["purchasePrice"])
+        sent = []
     else:
-        terms = listing["exchangeCondition"]
-        if terms is None:
-            fail("INVALID_STATE")
-        outgoing = stock(state, user, terms["itemId"])
-        if outgoing[0] - outgoing[1] < terms["quantity"]:
-            fail("INSUFFICIENT_ITEMS")
-        outgoing[0] -= terms["quantity"]
-        stock(state, seller, terms["itemId"])[0] += terms["quantity"]
-        sent = [terms]
+        paid = 0
+        sent = _settle_exchange(state, user, seller, listing["exchangeCondition"])
+
     reserved[0] -= 1
     reserved[1] -= 1
     stock(state, user, item_id)[0] += 1
@@ -64,3 +53,26 @@ def trade(state, user, idempotency_key, body):
     state["trades"].append(dict(people=[user, seller], data=result))
     state["keys"][key] = [body, result]
     return result, False
+
+
+def _settle_purchase(state, buyer, seller, price):
+    if price is None:
+        fail("INVALID_STATE")
+    if state["users"][buyer]["balance"] < price:
+        fail("INSUFFICIENT_BALANCE")
+    state["users"][buyer]["balance"] -= price
+    state["users"][seller]["balance"] += price
+    return price
+
+
+def _settle_exchange(state, buyer, seller, terms):
+    if terms is None:
+        fail("INVALID_STATE")
+    item_id, quantity = terms["itemId"], terms["quantity"]
+    owned = stock(state, buyer, item_id)
+    # Copies reserved for another listing cannot fund this exchange.
+    if owned[0] - owned[1] < quantity:
+        fail("INSUFFICIENT_ITEMS")
+    owned[0] -= quantity
+    stock(state, seller, item_id)[0] += quantity
+    return [terms]
