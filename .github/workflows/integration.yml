@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: twin-caravan/ai
-          ref: 3a14b54a1fd6d4313f600f32bb1ef05826a3b8d5
+          ref: ac5c80053a1ebcd8dba74e6c2c11eb78090ab0ce
           path: ai
       - uses: actions/setup-python@v5
         with:
