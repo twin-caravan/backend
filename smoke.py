@@ -16,6 +16,8 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
 
     seller = call("POST", "/demo/session", body={"userId": "u_seller"})["accessToken"]
     buyer = call("POST", "/demo/session", body={"userId": "u_buyer"})["accessToken"]
+    initial_bag = call("GET", "/listings", buyer)["items"]
+    assert len(initial_bag) == len({row["item"]["id"] for row in initial_bag}) == 10
     call("GET", "/me/outfits", expected=401)
     seller_outfits = call("GET", "/me/outfits", seller)
     buyer_outfits = call("GET", "/me/outfits", buyer)
