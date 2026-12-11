@@ -46,6 +46,6 @@ AI_PROVIDER=gemini bash scripts/local.sh preflight
 AI_PROVIDER=gemini bash scripts/local.sh demo-live
 ```
 
-기본 모델은 `gemini-3.5-flash-lite`입니다. 프로젝트에서 다른 Gemini 모델을 사용하려면 `AI_MODEL`을 지정합니다. [모델별 Google 요금과 무료 한도](https://ai.google.dev/gemini-api/docs/pricing)는 프로젝트에서 확인하세요. 촬영 전 점검은 데모 이미지 두 장, 상품 소개 두 건, 구매자 맞춤 멘트 한 건을 Gemini에 요청합니다. 모델 응답을 받지 못하면 API는 템플릿으로 전환하고 촬영 전 점검은 실패로 표시합니다.
+기본 모델은 `gemini-3.5-flash-lite`입니다. 프로젝트에서 다른 Gemini 모델을 사용하려면 `AI_MODEL`을 지정합니다. [모델별 Google 요금과 무료 한도](https://ai.google.dev/gemini-api/docs/pricing)는 프로젝트에서 확인하세요. 촬영 전 점검은 데모 이미지 두 장, 상품 소개 두 건, 구매자 맞춤 멘트 한 건을 Gemini에 요청합니다. Gemini가 일시적인 HTTP 503을 반환하면 남은 호출 시간 안에서 한 번 재시도합니다. 모델 응답을 받지 못하면 API는 템플릿으로 전환하고 촬영 전 점검은 실패로 표시합니다.
 
 로컬 모델로 돌아갈 때는 서버를 종료하고 `AI_PROVIDER=ollama bash scripts/local.sh demo-live`로 다시 실행합니다. API 응답 형식은 두 모드에서 같습니다.
