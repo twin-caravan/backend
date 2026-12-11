@@ -24,3 +24,15 @@ bash scripts/local.sh verify
 4. 공개 철회 장면을 찍을 경우 거래 전에 판매자로 철회한 뒤 구매자로 전환합니다. 상품을 다시 조회해 소개·아바타·태그가 사라진 상태와 새 멘트를 확인합니다.
 
 화면 연결에는 [판매자 등록과 구매자 가방 API](seller-publication-api.md)를 사용합니다. 판매자 화면을 연결하기 전에는 [백엔드 실행 예제](../examples/frontend-flow.mjs)로 같은 등록 흐름을 검증할 수 있습니다.
+
+## OpenAI 결제 없이 로컬 모델로 촬영
+
+[Ollama](https://ollama.com/download)를 설치하고 별도 터미널에서 `OLLAMA_NO_CLOUD=1 ollama serve`로 로컬 서버를 띄웁니다. 다른 터미널에서 이미지 입력을 지원하는 모델을 내려받습니다.
+
+```sh
+ollama pull gemma3:4b
+AI_PROVIDER=ollama bash scripts/local.sh preflight
+AI_PROVIDER=ollama bash scripts/local.sh demo-live
+```
+
+기본 모델은 `gemma3:4b`입니다. 다른 Ollama 모델을 쓰려면 이미지 입력과 구조화 출력을 지원하는 모델을 내려받고 `AI_MODEL`에 지정합니다. 모델은 로컬에서 추론하며 OpenAI API 키 없이 실행됩니다. 첫 실행은 모델 적재 시간이 걸리므로 촬영 전에 `preflight`를 실행하세요. 실패하면 API는 템플릿으로 전환하고 `preflight`는 실패 원인을 표시합니다.

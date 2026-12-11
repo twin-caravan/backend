@@ -28,7 +28,7 @@ def ai(path, payload):
             os.getenv("AI_BASE_URL", "http://127.0.0.1:8001") + "/internal/v1/" + path,
             headers={"X-Internal-Key": os.getenv("AI_INTERNAL_KEY", "local-demo")},
             json=payload,
-            timeout=AI_TIMEOUT_SECONDS,
+            timeout=100 if os.getenv("AI_PROVIDER") == "ollama" else AI_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
         value = response.json()
