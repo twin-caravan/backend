@@ -49,6 +49,48 @@
       "imageUrl": "/assets/petal_bag.png",
       "category": "ACCESSORY",
       "transferable": true
+    },
+    {
+      "id": "dusk_hat",
+      "name": "저녁별 챙모자",
+      "imageUrl": "/assets/hat.svg",
+      "category": "HAT",
+      "transferable": true
+    },
+    {
+      "id": "frost_pin",
+      "name": "서리꽃 리본 핀",
+      "imageUrl": "/assets/brooch.svg",
+      "category": "ACCESSORY",
+      "transferable": true
+    },
+    {
+      "id": "crescent_pin",
+      "name": "보랏빛 초승달 핀",
+      "imageUrl": "/assets/moon_clasp.png",
+      "category": "ACCESSORY",
+      "transferable": true
+    },
+    {
+      "id": "moss_cape",
+      "name": "새싹빛 산책 망토",
+      "imageUrl": "/assets/petal_cape.png",
+      "category": "CAPE",
+      "transferable": true
+    },
+    {
+      "id": "peach_satchel",
+      "name": "봄꽃 진주 가방",
+      "imageUrl": "/assets/petal_bag.png",
+      "category": "ACCESSORY",
+      "transferable": true
+    },
+    {
+      "id": "twilight_hat",
+      "name": "보랏빛 여행 모자",
+      "imageUrl": "/assets/hat.svg",
+      "category": "HAT",
+      "transferable": true
     }
   ],
   "inventorySeed": [
@@ -79,6 +121,42 @@
     {
       "userId": "u_seller",
       "itemId": "petal_bag",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "dusk_hat",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "frost_pin",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "crescent_pin",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "moss_cape",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "peach_satchel",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "twilight_hat",
       "quantity": 1,
       "reservedQuantity": 1
     }
@@ -222,6 +300,222 @@
           "generationMode": "TEMPLATE"
         },
         "purchasePrice": 210,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_dusk_hat",
+        "item": {
+          "id": "dusk_hat",
+          "name": "저녁별 챙모자",
+          "imageUrl": "/assets/hat.svg",
+          "category": "HAT",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "푸른별 여행자",
+          "avatarUrl": "/assets/demo-moon-traveler.png",
+          "tags": [
+            "푸른빛",
+            "별 장식",
+            "차분함"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "저녁빛을 닮은 모자야. 보랏빛 코디 위에 별 한 점을 얹어 봐.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 340,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_frost_pin",
+        "item": {
+          "id": "frost_pin",
+          "name": "서리꽃 리본 핀",
+          "imageUrl": "/assets/brooch.svg",
+          "category": "ACCESSORY",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "푸른별 여행자",
+          "avatarUrl": "/assets/demo-moon-traveler.png",
+          "tags": [
+            "푸른빛",
+            "별 장식",
+            "차분함"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "은빛 리본이 달린 핀이야. 레이스 옷깃에 달면 겨울빛이 살짝 돌아.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 150,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_crescent_pin",
+        "item": {
+          "id": "crescent_pin",
+          "name": "보랏빛 초승달 핀",
+          "imageUrl": "/assets/moon_clasp.png",
+          "category": "ACCESSORY",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "달빛 여행자",
+          "avatarUrl": "/assets/demo-moon-traveler.png",
+          "tags": [
+            "남색 모자",
+            "레이스",
+            "별 장식"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "작은 초승달과 진주가 나란히 달린 핀이야.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 190,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_moss_cape",
+        "item": {
+          "id": "moss_cape",
+          "name": "새싹빛 산책 망토",
+          "imageUrl": "/assets/petal_cape.png",
+          "category": "CAPE",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "이슬숲 여행자",
+          "avatarUrl": "/assets/demo-forest-traveler.png",
+          "tags": [
+            "초록 망토",
+            "꽃 장식",
+            "크림색 치마"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "부드러운 새싹빛 망토야. 크림색 치마 위로 꽃 장식이 보일 거야.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 250,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_peach_satchel",
+        "item": {
+          "id": "peach_satchel",
+          "name": "봄꽃 진주 가방",
+          "imageUrl": "/assets/petal_bag.png",
+          "category": "ACCESSORY",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "이슬숲 여행자",
+          "avatarUrl": "/assets/demo-forest-traveler.png",
+          "tags": [
+            "초록 망토",
+            "꽃 장식",
+            "크림색 치마"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "꽃잎 모양 가방에 진주 끈을 달았어. 산책 코디에 잘 어울려.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 220,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_twilight_hat",
+        "item": {
+          "id": "twilight_hat",
+          "name": "보랏빛 여행 모자",
+          "imageUrl": "/assets/hat.svg",
+          "category": "HAT",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "푸른별 여행자",
+          "avatarUrl": "/assets/demo-moon-traveler.png",
+          "tags": [
+            "푸른빛",
+            "별 장식",
+            "차분함"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "별 장식과 넓은 챙이 달린 여행 모자야. 가방 옆에 매달아도 예쁘겠어.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 280,
         "exchangeCondition": {
           "itemId": "brooch",
           "quantity": 1
