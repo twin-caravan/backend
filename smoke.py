@@ -1,10 +1,13 @@
 """Run against both local servers and a fresh demo database."""
 
+import os
 from uuid import uuid4
 
 import httpx
 
-with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client:
+origin = os.getenv("BACKEND_ORIGIN", "http://127.0.0.1:8080")
+
+with httpx.Client(base_url=f"{origin}/api/v1", timeout=30) as client:
 
     def call(method, path, user=None, body=None, key=None, expected=200):
         headers = {"Authorization": "Bearer " + user} if user else {}
@@ -23,7 +26,7 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     buyer_outfits = call("GET", "/me/outfits", buyer)
     assert seller_outfits[0]["assetId"] != buyer_outfits[0]["assetId"]
     assert (
-        client.get("http://127.0.0.1:8080" + seller_outfits[0]["imageUrl"]).status_code
+        client.get(origin + seller_outfits[0]["imageUrl"]).status_code
         == 200
     )
     call(
@@ -167,12 +170,12 @@ with httpx.Client(base_url="http://127.0.0.1:8080/api/v1", timeout=30) as client
     for listing in bag:
         if listing["item"]["id"] in added_items:
             assert listing["status"] == "ACTIVE"
-            image = client.get("http://127.0.0.1:8080" + listing["item"]["imageUrl"])
+            image = client.get(origin + listing["item"]["imageUrl"])
             assert image.status_code == 200
             assert image.headers["content-type"] == "image/png"
             avatar_url = listing["seller"]["avatarUrl"]
             assert avatar_url
-            avatar = client.get("http://127.0.0.1:8080" + avatar_url)
+            avatar = client.get(origin + avatar_url)
             assert avatar.status_code == 200
             assert avatar.headers["content-type"] == "image/png"
     purchase = call(
