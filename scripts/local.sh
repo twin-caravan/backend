@@ -28,12 +28,20 @@ if [[ $mode == verify ]]; then
     bash "$backend/scripts/local.sh" test-frontend
     exit
 fi
+backend_port=${CARAVAN_BACKEND_PORT:-8080}
+ai_port=${CARAVAN_AI_PORT:-8001}
+if [[ $backend_port == "$ai_port" ]]; then
+    printf 'Backend and AI must use different ports.\n' >&2
+    exit 2
+fi
+backend_origin="http://127.0.0.1:$backend_port"
+ai_origin="http://127.0.0.1:$ai_port"
 # Check both ports before starting either service or opening a database.
-"$python" - <<'PYTHON'
+"$python" - "$backend_port" "$ai_port" <<'PYTHON'
 import socket
 import sys
 
-for port in (8001, 8080):
+for port in map(int, sys.argv[1:]):
     with socket.socket() as listener:
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
@@ -41,6 +49,12 @@ for port in (8001, 8080):
         except OSError as error:
             sys.exit(f"Cannot bind local port {port}: {error}")
 PYTHON
+if [[ $mode == run ]]; then
+    export AI_BASE_URL=${AI_BASE_URL:-"$ai_origin"}
+else
+    export AI_BASE_URL="$ai_origin"
+fi
+export BACKEND_ORIGIN="$backend_origin"
 export AI_INTERNAL_KEY=${AI_INTERNAL_KEY:-$(openssl rand -hex 24)}
 db_dir=
 if [[ $mode != run ]]; then
@@ -49,7 +63,6 @@ if [[ $mode != run ]]; then
     if [[ $mode != preflight && $mode != demo-live ]]; then
         unset OPENAI_API_KEY GEMINI_API_KEY AI_PROVIDER
     fi
-    export AI_BASE_URL=http://127.0.0.1:8001
 fi
 (
     cd "$ai"
@@ -58,13 +71,13 @@ fi
     else
         unset GEMINI_API_KEY
     fi
-    exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8001
+    exec "$python" -m uvicorn main:app --host 127.0.0.1 --port "$ai_port"
 ) &
 ai_pid=$!
 (
     cd "$backend"
     unset GEMINI_API_KEY
-    exec "$python" -m uvicorn main:app --host 127.0.0.1 --port 8080
+    exec "$python" -m uvicorn main:app --host 127.0.0.1 --port "$backend_port"
 ) &
 backend_pid=$!
 cleanup() {
@@ -82,13 +95,13 @@ for i in {1..30}; do
         printf 'A local server exited during startup.\n' >&2
         exit 1
     fi
-    if curl -fs --max-time 1 http://127.0.0.1:8001/health >/dev/null && curl -fs --max-time 1 http://127.0.0.1:8080/health >/dev/null; then
+    if curl -fs --max-time 1 "$ai_origin/health" >/dev/null && curl -fs --max-time 1 "$backend_origin/health" >/dev/null; then
         case "$mode" in
             test) "$python" "$backend/smoke.py" ;;
-            test-frontend) BACKEND_ORIGIN=http://127.0.0.1:8080 node "$backend/examples/frontend-flow.mjs" ;;
-            preflight) AI_BASE_URL=http://127.0.0.1:8001 "$python" "$ai/preflight.py" ;;
+            test-frontend) node "$backend/examples/frontend-flow.mjs" ;;
+            preflight) "$python" "$ai/preflight.py" ;;
             demo|demo-live)
-                printf 'Fresh demo ready at http://127.0.0.1:8080 (Ctrl+C to stop).\n'
+                printf 'Fresh demo ready at %s (Ctrl+C to stop).\n' "$backend_origin"
                 wait "$backend_pid"
                 ;;
             run) wait "$backend_pid" ;;

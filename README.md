@@ -1,4 +1,27 @@
 # Twin Caravan backend
+
+## 새 클론에서 시작하기
+
+Python 3.11 이상과 Node.js 22.18 이상을 준비합니다. 아래 명령은 세 저장소를 같은 폴더에 둡니다.
+
+```sh
+git clone https://github.com/twin-caravan/backend.git
+git clone https://github.com/twin-caravan/ai.git
+git clone https://github.com/twin-caravan/frontend.git
+cd backend
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt -r ../ai/requirements.txt
+bash scripts/local.sh demo
+```
+
+다른 터미널에서 `frontend`로 이동해 `npm ci && npm run dev -- --strictPort`를 실행하고 [웹앱](http://127.0.0.1:5173/)을 엽니다. 기본 데모는 키 없이 임시 DB와 템플릿 AI로 시작합니다.
+
+실제 Gemini를 사용하려면 백엔드의 Git 제외 파일 `.gemini-key`에 본인 키를 한 줄로 저장한 뒤 `AI_PROVIDER=gemini bash scripts/local.sh demo-live`로 서버를 시작합니다. [촬영 가이드](docs/rehearsal.md#gemini-api로-촬영)에 사전 점검 명령이 있습니다.
+
+기본 포트가 사용 중이면 백엔드 실행 명령 앞에 `CARAVAN_BACKEND_PORT=18080 CARAVAN_AI_PORT=18001 FRONTEND_ORIGIN=http://127.0.0.1:15173`를 붙입니다. 프론트는 `VITE_API_ORIGIN=http://127.0.0.1:18080 npm run dev -- --host 127.0.0.1 --port 15173 --strictPort`로 실행합니다.
+
+## 서버 설정과 검증
+
 Python 3.11 이상. 저장소 안에서 가상환경을 만들고 requirements.txt를 설치합니다.
 
 ```sh
