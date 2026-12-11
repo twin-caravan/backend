@@ -1,5 +1,5 @@
 {
-  "note": "IDs and image paths are illustrative. Supply actual assets; no real users or model call implied. Seed seller story as approved for this one listing.",
+  "note": "Fictional demo inventory and preapproved introductions.",
   "users": [
     {
       "id": "u_seller",
@@ -18,14 +18,35 @@
     {
       "id": "hat",
       "name": "별빛 리본 모자",
-      "imageUrl": "/assets/hat.png",
+      "imageUrl": "/assets/hat.svg",
       "category": "HAT",
       "transferable": true
     },
     {
       "id": "brooch",
       "name": "은빛 별 장식",
-      "imageUrl": "/assets/brooch.png",
+      "imageUrl": "/assets/brooch.svg",
+      "category": "ACCESSORY",
+      "transferable": true
+    },
+    {
+      "id": "moon_clasp",
+      "name": "달빛 진주 브로치",
+      "imageUrl": "/assets/moon_clasp.png",
+      "category": "ACCESSORY",
+      "transferable": true
+    },
+    {
+      "id": "petal_cape",
+      "name": "이슬꽃 레이스 망토",
+      "imageUrl": "/assets/petal_cape.png",
+      "category": "CAPE",
+      "transferable": true
+    },
+    {
+      "id": "petal_bag",
+      "name": "복숭아 꽃잎 가방",
+      "imageUrl": "/assets/petal_bag.png",
       "category": "ACCESSORY",
       "transferable": true
     }
@@ -42,6 +63,24 @@
       "itemId": "brooch",
       "quantity": 2,
       "reservedQuantity": 0
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "moon_clasp",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "petal_cape",
+      "quantity": 1,
+      "reservedQuantity": 1
+    },
+    {
+      "userId": "u_seller",
+      "itemId": "petal_bag",
+      "quantity": 1,
+      "reservedQuantity": 1
     }
   ],
   "listingPage": {
@@ -51,7 +90,7 @@
         "item": {
           "id": "hat",
           "name": "별빛 리본 모자",
-          "imageUrl": "/assets/hat.png",
+          "imageUrl": "/assets/hat.svg",
           "category": "HAT",
           "transferable": true
         },
@@ -59,7 +98,7 @@
         "revision": 2,
         "seller": {
           "nickname": "푸른별 여행자",
-          "avatarUrl": "/assets/seller-moon.png",
+          "avatarUrl": "/assets/moon.jpg",
           "tags": [
             "푸른빛",
             "별 장식",
@@ -72,9 +111,117 @@
           "version": 1,
           "sourceType": "OUTFIT_ONLY",
           "sellerStory": null,
-          "generationMode": "MODEL"
+          "generationMode": "TEMPLATE"
         },
         "purchasePrice": 300,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_moon_clasp",
+        "item": {
+          "id": "moon_clasp",
+          "name": "달빛 진주 브로치",
+          "imageUrl": "/assets/moon_clasp.png",
+          "category": "ACCESSORY",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "푸른별 여행자",
+          "avatarUrl": null,
+          "tags": [
+            "라벤더",
+            "진주",
+            "달 장식"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "라벤더빛 리본에 진주를 곁들이던 여행자가 맡긴 브로치야. 은은한 달 장식이 코디에 작은 빛을 더해 줄 거야.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 180,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_petal_cape",
+        "item": {
+          "id": "petal_cape",
+          "name": "이슬꽃 레이스 망토",
+          "imageUrl": "/assets/petal_cape.png",
+          "category": "CAPE",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "푸른별 여행자",
+          "avatarUrl": null,
+          "tags": [
+            "민트색",
+            "꽃 장식",
+            "레이스"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "민트색과 꽃 장식을 즐겨 입던 여행자의 망토야. 가장자리 레이스가 겹쳐 입은 코디를 부드럽게 이어 줘.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 260,
+        "exchangeCondition": {
+          "itemId": "brooch",
+          "quantity": 1
+        },
+        "createdAt": "2026-12-04T04:00:00Z",
+        "expiresAt": null
+      },
+      {
+        "id": "lst_petal_bag",
+        "item": {
+          "id": "petal_bag",
+          "name": "복숭아 꽃잎 가방",
+          "imageUrl": "/assets/petal_bag.png",
+          "category": "ACCESSORY",
+          "transferable": true
+        },
+        "status": "ACTIVE",
+        "revision": 2,
+        "seller": {
+          "nickname": "푸른별 여행자",
+          "avatarUrl": null,
+          "tags": [
+            "복숭아빛",
+            "진주",
+            "꽃 장식"
+          ],
+          "source": "USER"
+        },
+        "story": {
+          "intro": "복숭아빛 소품을 즐겨 고르던 여행자가 맡긴 가방이야. 진주 끈과 작은 꽃 장식을 가까이서 살펴봐.",
+          "version": 1,
+          "sourceType": "OUTFIT_ONLY",
+          "sellerStory": null,
+          "generationMode": "TEMPLATE"
+        },
+        "purchasePrice": 210,
         "exchangeCondition": {
           "itemId": "brooch",
           "quantity": 1
