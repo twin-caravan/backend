@@ -25,10 +25,7 @@ with httpx.Client(base_url=f"{origin}/api/v1", timeout=30) as client:
     seller_outfits = call("GET", "/me/outfits", seller)
     buyer_outfits = call("GET", "/me/outfits", buyer)
     assert seller_outfits[0]["assetId"] != buyer_outfits[0]["assetId"]
-    assert (
-        client.get(origin + seller_outfits[0]["imageUrl"]).status_code
-        == 200
-    )
+    assert client.get(origin + seller_outfits[0]["imageUrl"]).status_code == 200
     call(
         "POST",
         "/outfits/analyze",
